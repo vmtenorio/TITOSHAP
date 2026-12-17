@@ -59,7 +59,8 @@ Put each dataset under `data/` (or point `TITOSHAP_ROOT` to another root that co
 | `data/DATA_HAPT` | UCI HAPT dataset, raw inertial recordings in `extracted/RawData` | `python data_prep/build_hapt.py` |
 | `data/DATA_SEPSIS` | PhysioNet/CinC Challenge 2019, training set A, in `raw/training_setA` | `python data_prep/build_sepsis.py` |
 | `data/DATA_MIMIC_OS` | MIMIC-III (credentialed access); cohort cache in `data/MIMIC_COHORT` or `MIMIC_COHORT_DIR` | `python data_prep/build_mimic_organsupport.py` |
-| `data/DATA_SYNTH_INT`, `data/DATA_SYNTH_INT_SMALL` | interaction synthetic (and a `d=14` reduced version), generated in-repo | `python data_prep/build_synth_int.py [out_dir T F N_TR H1 H2]` (defaults build `DATA_SYNTH_INT`; the small one uses `data/DATA_SYNTH_INT_SMALL 7 2 20000 32 16`) |
+| `data/DATA_SYNTH_XOR`, `data/DATA_SYNTH_XOR_SMALL` | pure-interaction synthetic (output = sign of the product of two feature means) and a `d=14` reduced version, generated in-repo | `python data_prep/build_synth_xor.py [out_dir T F N_TR H1 H2]` (defaults build `DATA_SYNTH_XOR`; the small one uses `data/DATA_SYNTH_XOR_SMALL 7 2 20000 32 16`) |
+| `data/DATA_SYNTH_INT` | synthetic with an additive window, a lagged multiplicative interaction and a correlated distractor, generated in-repo | `python data_prep/build_synth_int.py data/DATA_SYNTH_INT && python data_prep/add_gt_agg.py` |
 | `data/DATA_AMR` | ICU antimicrobial-resistance data, not public | `data_prep/train_model.py` trains the GRU |
 
 Each folder holds `X_{tr,va,te}_norm.npy` (`float32`, shape `(N, T, F)`, standardized with training statistics), `Y_{tr,va,te}_seq.npy` (`(N, T, 1)`, per-timestep binary label), `mu.npy`, `sd.npy`, `feature_names.npy`, a two-layer GRU `model_<name>_gru.keras` with `return_sequences=True`, and `build_meta.json`.
@@ -84,12 +85,15 @@ DS=sepsis python experiments/exp_colwise_control.py  # whole-column control
 python analysis/analyze_colwise_control.py
 ```
 
-Shared causal KernelSHAP study (validation, recovery on both synthetic datasets, exact-Shapley error):
+Shared causal KernelSHAP study (validation, recovery on the synthetic, SYNTH-XOR and SYNTH-INT datasets, exact-Shapley error):
 
 ```bash
-for st in validate synth int exact; do python experiments/exp_kshap_shared_causal.py $st; done
-python analysis/report_kshap_shared.py
+for st in validate synth xor exact; do python experiments/exp_kshap_shared_causal.py $st; done
+python experiments/exp_kshap_synth_int.py      # budgets 1x, 2x, 10x, 40x the evaluations of Occlusion
+python analysis/report_kshap_shared.py && python analysis/report_kshap_synth_int.py
 ```
+
+The estimation-error study (shared KernelSHAP, causal or not, against permutation sampling and per-output loops, with a high-budget permutation reference) is in `experiments/shapley_estimation/`; see its README.
 
 Useful environment variables: `DS` (dataset), `N_EXPLAIN` (number of explained instances), `DELETION_OPS` (`mean,ffill,road`), `OUT_SUFFIX`, `NUM_THREADS`, and for the sampled-Shapley study `KSH_N`, `KSH_S` (sampling seeds), `KSH_MULTS` (budget multiples of Occlusion), `KSH_THREADS`.
 

@@ -5,8 +5,8 @@ values, Leak 0, exact completeness, and beats Occlusion / IG on ground-truth rec
 Stages (python exp_kshap_shared_causal.py <stage>):
   validate : tiny-game exact validation + efficiency / leak checks on the real synthetic model
   synth    : (1) existing synthetic benchmark (data/DATA_SYNTH), N instances, same instance/seed convention
-  int      : (2) SYNTH-INT-local interaction synthetic (data/DATA_SYNTH_INT)
-  exact    : (3) exact-Shapley error on a d=14 problem (data/DATA_SYNTH_INT_SMALL)
+  xor      : (2) SYNTH-XOR interaction synthetic (data/DATA_SYNTH_XOR)
+  exact    : (3) exact-Shapley error on a d=14 problem (data/DATA_SYNTH_XOR_SMALL)
 Outputs: outputs/kshap_shared_causal/<stage-id>/results.{pkl,json}.  Tables/tests are produced by
 analysis/report_kshap_shared.py from those artifacts only.
 Hard rules: CPU only, <= KSH_THREADS (default 8) threads.
@@ -245,7 +245,7 @@ def stage_recovery(data_dir, out_id, model_file, N, S, mults, extra_meta, T=20, 
 # ==============================================================================================
 
 def stage_exact(N=20, R=10, budgets=(15, 75, 300, 1000)):
-    data_dir = BASE + "/data/DATA_SYNTH_INT_SMALL"
+    data_dir = BASE + "/data/DATA_SYNTH_XOR_SMALL"
     X = np.load(data_dir + "/X_te_norm.npy").astype(np.float32)
     model = load_model(data_dir + "/model_synthint_gru.keras", compile=False)
     bm = json.load(open(data_dir + "/build_meta.json")); T, F = bm["T"], bm["F"]; d = T * F
@@ -303,9 +303,9 @@ if __name__ == "__main__":
         stage_validate()
     elif st == "synth":
         stage_recovery(BASE + "/data/DATA_SYNTH", "synth", "model_synth_gru.keras", N, S, mults, {})
-    elif st == "int":
-        stage_recovery(BASE + "/data/DATA_SYNTH_INT", "synth_int_local", "model_synthint_gru.keras",
-                       N, S, mults, {"generator": "data_prep/build_synth_int.py"})
+    elif st == "xor":
+        stage_recovery(BASE + "/data/DATA_SYNTH_XOR", "synth_xor", "model_synthint_gru.keras",
+                       N, S, mults, {"generator": "data_prep/build_synth_xor.py"})
     elif st == "exact":
         stage_exact(N=int(os.environ.get("KSH_N", 20)), R=int(os.environ.get("KSH_R", 10)))
     else:

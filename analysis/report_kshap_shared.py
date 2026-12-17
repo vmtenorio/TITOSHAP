@@ -1,6 +1,6 @@
 """
 report_tables.py -- regenerate all tables/tests for the shared-causal-KernelSHAP test from the saved
-artifacts in outputs/kshap_shared_causal/{validation,synth,synth_int_local,exact}/results.pkl ONLY.
+artifacts in outputs/kshap_shared_causal/{validation,synth,synth_xor,exact}/results.pkl ONLY.
 Writes outputs/kshap_shared_causal/tables.md and prints it.
 """
 import os, pickle, itertools
@@ -123,7 +123,7 @@ def exact_table(res):
 
 
 if __name__ == "__main__":
-    for key, title in [("synth", "(1) Existing synthetic (DATA_SYNTH)"), ("synth_int_local", "(2) SYNTH-INT-local")]:
+    for key, title in [("synth", "(1) Existing synthetic (DATA_SYNTH)"), ("synth_xor", "(2) SYNTH-XOR")]:
         r = load(key)
         if r is not None:
             recovery_table(r, title)
