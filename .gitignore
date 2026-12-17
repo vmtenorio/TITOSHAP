@@ -1,0 +1,11 @@
+# data, trained models and generated outputs are not versioned
+data/
+outputs/
+logs/
+*.keras
+*.h5
+*.npy
+*.pkl
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
